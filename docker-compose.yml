@@ -1,0 +1,32 @@
+services:
+  api:
+    build: ./backend
+    container_name: document-qa-api
+    env_file: .env
+    ports:
+      - "8000:9000"
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+    networks:
+      - document-qa-network
+
+  ui:
+    build: ./frontend
+    container_name: document-qa-ui
+    env_file: .env
+    ports:
+      - "${UI_PORT}:8501"
+    environment:
+      - STREAMLIT_SERVER_PORT=8501
+      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
+      - STREAMLIT_SERVER_HEADLESS=true
+      - API_URL=http://api:9000
+
+    depends_on:
+      - api
+    networks:
+      - document-qa-network
+
+networks:
+  document-qa-network:
+    driver: bridge
